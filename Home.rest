@@ -1,0 +1,3 @@
+Matthew's notes pertaining to LFRic core
+########################################
+
