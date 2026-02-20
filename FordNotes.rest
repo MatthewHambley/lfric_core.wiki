@@ -1,0 +1,6 @@
+Notes on trying Ford documentation tool
+#######################################
+
+Doxygen support is insufficient to migrate without rewriting comments. In particular `@brief` lines get eaten. Is this a bug? `@return` is not supported, documentation must be moved to the declaration of the return variable. Developers seem adamant that they are not going to extend Doxygen support.
+
+Generic methods and Interfaces (which form the API) are not documented, the components are.
