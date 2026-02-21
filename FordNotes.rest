@@ -1,6 +1,53 @@
 Notes on trying Ford documentation tool
 #######################################
 
-Doxygen support is insufficient to migrate without rewriting comments. In particular `@brief` lines get eaten. Is this a bug? `@return` is not supported, documentation must be moved to the declaration of the return variable. Developers seem adamant that they are not going to extend Doxygen support.
+After investigating Ford a bit, it looks like a reasonably compelling replacement for Doxygen.
 
-Generic methods and Interfaces (which form the API) are not documented, the components are.
+This is not going to be a free ride though. Ford's support for Doxygen comments is rather perfunctory and this is by design. If we are to move across, we should take this as an opportunity to assess and rewrite all our API documentation.
+
+I looked into scripting this but I think it will be a none-starter.
+
+Regular Expressions
+===================
+
+Always a popular choice for a quick and dirty text munging solution. It always suffers the same
+problem when applied to source code. There is structure in source code which regular
+expressions don't understand. This makes jobs which should be simple very hard.
+
+For instance, we need to detect Doxygen ``@return`` tagged lines and move them to the
+declaration of the return variable. This involves understanding which is the return variable,
+it might be the name of the function or it may be specified in a `result()` clause. Then the
+declaration of that variable needs to be found and the comment inserted before it.
+
+.. note::
+   There is a logical problem with functions whose return type is specified as part of
+   the function declaration. i.e. ``integer sum(first, second)``. In this case there is
+   no return variable declaration, so where is the ``@return`` documentation moved to?
+
+fParser
+=======
+
+By using a proper language parser on the source code we maintain the structure lost when
+treating it as a flat text file. This should make moving things around more straight forward
+as concepts like "before" and "after" are supported.
+
+Unfortunately fParser does not provide great tools for navigating and modifying the parse tree.
+It is likely to be hard work.
+
+Tree-sitter
+===========
+
+Currently eliciting some excitement is "tree-sitter", a source parsing library written in Rust
+and intended to support syntax colouring modes in editors and such like. It is praised for its
+speed. and it provides better tools for navigating the parse tree than fParser.
+
+Unfortunately, its intended use in text editors means modifying the parse tree is hard work,
+involving recalculating where byte in the file and which row/column you have changed.
+
+Conclusion
+==========
+
+It might actually be better to do this job by hand. It can be done file-at-a-time so as to
+avoid massive changes. Furthermore, doing it by hand means a human being has to read and
+understand the documentation being changed. This offers a chance to redraft and improve things
+as we go along.
